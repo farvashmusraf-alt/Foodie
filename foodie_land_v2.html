@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foodie Land</title>
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<!-- Icons -->
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+<style>
+:root {
+  --primary: #FF5722;
+  --primary-dark: #E64A19;
+  --bg-color: #F4F5F7;
+  --card-bg: #FFFFFF;
+  --text-dark: #1F2937;
+  --text-light: #6B7280;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --radius: 16px;
+  --transition: all 0.3s ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--bg-color);
+  margin: 0;
+  color: var(--text-dark);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  min-height: 100vh;
+  box-shadow: 0 0 20px rgba(0,0,0,0.05);
+  position: relative;
+  overflow-x: hidden;
+  padding-bottom: 80px; /* Space for bottom nav if we add one, or to clear bottom content */
+}
+
+@media (min-width: 500px) {
+  .app-container {
+    min-height: auto;
+    height: 90vh;
+    margin: 5vh auto;
+    border-radius: 24px;
+    overflow-y: auto;
+  }
+    
+  /* Custom Scrollbar for desktop view */
+  .app-container::-webkit-scrollbar {
+    width: 6px;
+  }
+  .app-container::-webkit-scrollbar-thumb {
+    background-color: rgba(0,0,0,0.1);
+    border-radius: 3px;
+  }
+}
+
+/* Typography */
+h1, h2, h3 {
+  margin: 0 0 1rem 0;
+  color: var(--text-dark);
+}
+h1 { font-size: 1.75rem; font-weight: 700; color: var(--primary); }
+h2 { font-size: 1.5rem; font-weight: 600; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+
+p {
+  margin: 0 0 1rem 0;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+/* Forms */
+input, select, button {
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid #E5E7EB;
+  font-family: inherit;
+  font-size: 0.95rem;
+  transition: var(--transition);
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(255, 87, 34, 0.1);
+}
+
+button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--primary-dark);
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+.secondary-btn {
+  background: transparent;
+  color: var(--text-light);
+  border: 1px solid #E5E7EB;
+}
+
+.secondary-btn:hover {
+  background: #F9FAFB;
+  color: var(--text-dark);
+}
+
+.link {
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 500;
+}
+.link:hover { text-decoration: underline; }
+
+/* Screens */
+.screen {
+  display: none;
+  padding: 24px;
+  animation: fadeIn 0.4s ease;
+}
+
+.screen.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards */
+.card {
+  background: var(--card-bg);
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid #F3F4F6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.food-card {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px;
+}
+
+.food-img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  background-color: #eee;
+}
+
+.food-info {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.food-details h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.food-details span {
+  font-size: 0.85rem;
+  color: var(--text-light);
+}
+
+.add-btn {
+  width: auto;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  margin: 0;
+  border-radius: 20px;
+}
+
+/* Cart Items */
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+}
+.cart-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cart-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+/* Bottom Actions */
+.bottom-bar {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding: 16px;
+  box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+  border-top: 1px solid #eee;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.header h2 { margin: 0; }
+
+.icon-btn {
+  font-size: 1.5rem;
+  color: var(--text-dark);
+  background: none;
+  padding: 0;
+  width: auto;
+  margin: 0;
+  border: none;
+  box-shadow: none;
+}
+.icon-btn:hover { background: none; color: var(--primary); transform: none; }
+
+/* Utility */
+.text-center { text-align: center; }
+.mb-4 { margin-bottom: 1rem; }
+.mt-4 { margin-top: 1rem; }
+.flex-between { display: flex; justify-content: space-between; }
+.font-bold { font-weight: 700; }
+.text-primary { color: var(--primary); }
+
+.food-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+  <!-- LOGIN -->
+  <div id="loginPage" class="screen active">
+    <div style="text-align: center; margin-top: 40px; margin-bottom: 40px;">
+      <h1 style="font-size: 3rem;">🍔</h1>
+      <h1>Foodie Land</h1>
+      <p>Delicious food delivered to your door.</p>
+    </div>
+    <input id="loginEmail" placeholder="Email" type="email">
+    <input type="password" id="loginPassword" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <div class="text-center mt-4">
+      <p>New user? <span class="link" onclick="showSignup()">Signup</span></p>
+      <p class="link" style="font-size: 0.9rem;" onclick="showAdminLogin()">Admin Login</p>
+    </div>
+  </div>
+
+  <!-- SIGNUP -->
+  <div id="signupPage" class="screen">
+    <h2 class="text-center">Create Account</h2>
+    <p class="text-center mb-4">Join us for tasty meals!</p>
+    <input id="signupName" placeholder="Full Name">
+    <input id="signupEmail" placeholder="Email" type="email">
+    <input type="password" id="signupPassword" placeholder="Password">
+    <button onclick="signup()">Sign Up</button>
+    <button class="secondary-btn" onclick="showLogin()">Back to Login</button>
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <div id="adminLoginPage" class="screen">
+    <h2 class="text-center">Admin Access</h2>
+    <p class="text-center mb-4">Manage your restaurant</p>
+    <input id="adminEmail" placeholder="Admin Email">
+    <input type="password" id="adminPassword" placeholder="Password">
+    <button onclick="adminLogin()">Access Dashboard</button>
+    <button class="secondary-btn" onclick="showLogin()">Back</button>
+  </div>
+
+  <!-- HOME -->
+  <div id="homePage" class="screen">
+    <div class="header">
+      <div>
+        <span style="font-size:0.9rem; color:var(--text-light);">Welcome,</span>
+        <h3 id="userNameDisplay" style="margin:0;">User</h3>
+      </div>
+      <button class="icon-btn" onclick="openProfile()"><i class="ri-user-smile-line"></i></button>
+    </div>
+
+    <div style="position: relative;">
+      <input id="search" placeholder="Search for food..." onkeyup="loadFoods()" style="padding-left: 40px;">
+      <i class="ri-search-line" style="position: absolute; left: 14px; top: 14px; color: #9CA3AF;"></i>
+    </div>
+
+    <h3 class="mb-4">Top Picks</h3>
+    <div id="foodList" class="food-grid"></div>
+
+    <div class="bottom-bar" style="margin: 0 -24px -24px -24px; border-radius: 24px 24px 0 0;">
+      <div class="flex-between mb-4">
+        <strong>Cart Total</strong>
+        <span id="homeTotal" class="text-primary font-bold">₹0</span>
+      </div>
+      <button onclick="viewCart()">View Cart & Checkout</button>
+    </div>
+  </div>
+
+  <!-- CART & CHECKOUT -->
+  <div id="cartPage" class="screen">
+    <div class="header">
+      <button class="icon-btn" onclick="showHome()"><i class="ri-arrow-left-line"></i></button>
+      <h2>Your Cart</h2>
+      <div style="width: 24px;"></div> <!-- spacer -->
+    </div>
+
+    <div id="cartList"></div>
+    <div id="emptyCartMsg" class="text-center" style="display:none; padding: 40px 0;">
+      <i class="ri-shopping-cart-2-line" style="font-size: 3rem; color: #E5E7EB;"></i>
+      <p class="mt-4">Your cart is empty.</p>
+      <button onclick="showHome()" class="secondary-btn" style="width: auto; padding: 8px 20px;">Explore Food</button>
+    </div>
+
+    <div id="cartActions">
+      <h3 class="mt-4">Order Summary</h3>
+      <div class="flex-between" style="margin-bottom: 8px;">
+        <span>Subtotal</span>
+        <span>₹<span id="cartTotal">0</span></span>
+      </div>
+      
+      <div style="display: flex; gap: 8px; margin-top: 16px;">
+        <input id="coupon" placeholder="Code" style="margin:0;">
+        <button onclick="applyCoupon()" style="width: auto; margin:0; padding: 14px 24px;">Apply</button>
+      </div>
+
+      <button onclick="placeOrder()" class="mt-4">Proceed to Payment</button>
+    </div>
+  </div>
+
+  <!-- MY ORDERS -->
+  <div id="ordersPage" class="screen">
+     <div class="header">
+      <button class="icon-btn" onclick="showHome()"><i class="ri-arrow-left-line"></i></button>
+      <h2>My Orders</h2>
+      <div style="width: 24px;"></div>
+    </div>
+    <div id="ordersList"></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="profilePage" class="screen">
+    <div class="text-center mb-4">
+      <div style="width: 80px; height: 80px; background: #eee; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">👤</div>
+      <h2 id="pName">User Name</h2>
+      <p id="pEmail">user@example.com</p>
+    </div>
+
+    <div class="card flex-between">
+       <span>Total Orders</span>
+       <b id="pOrders">0</b>
+    </div>
+    <div class="card flex-between">
+       <span>Total Spent</span>
+       <b class="text-primary">₹<span id="pSpent">0</span></b>
+    </div>
+
+    <button class="secondary-btn mt-4" onclick="showOrders()">View Order History</button>
+    <button class="secondary-btn mt-4" style="color:red; border-color: #fee2e2; background: #fef2f2;" onclick="logout()">Logout</button>
+    <button class="secondary-btn mt-4" onclick="showHome()">Back</button>
+  </div>
+
+  <!-- PAYMENT -->
+  <div id="paymentPage" class="screen">
+    <div class="header">
+      <button class="icon-btn" onclick="viewCart()"><i class="ri-arrow-left-line"></i></button>
+      <h2>Payment</h2>
+      <div style="width: 24px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between">
+        <span>Amount to Pay</span>
+        <h2 class="text-primary mb-0">₹<span id="finalAmount"></span></h2>
+      </div>
+    </div>
+
+    <h3>Choose Method</h3>
+    <div class="card" onclick="selectPayment(this)" style="cursor:pointer; border: 2px solid var(--primary);">
+      <strong>📲 UPI</strong>
+    </div>
+    <div class="card" onclick="selectPayment(this)" style="cursor:pointer;">
+      <strong>💳 Credit/Debit Card</strong>
+    </div>
+    <div class="card" onclick="selectPayment(this)" style="cursor:pointer;">
+      <strong>💵 Cash on Delivery</strong>
+    </div>
+    
+    <button onclick="confirmPayment()" class="mt-4">Pay & Order</button>
+  </div>
+
+  <!-- ADMIN PAGE -->
+  <div id="adminPage" class="screen">
+    <div class="header">
+      <h2>Admin Panel</h2>
+      <button class="secondary-btn" style="width: auto; margin:0;" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="card">
+      <h3>Add Item</h3>
+      <input id="adminFood" placeholder="Food Name">
+      <input id="adminPrice" type="number" placeholder="Price">
+      <input id="adminImage" placeholder="Image URL (optional)">
+      <select id="adminCategory">
+        <option>Fast Food</option>
+        <option>Main Course</option>
+        <option>Dessert</option>
+      </select>
+      <button onclick="addFood()">Add to Menu</button>
+    </div>
+
+    <h3>Current Menu</h3>
+    <div id="adminFoods"></div>
+  </div>
+
+</div>
+
+<script>
+// Data Init
+let users = JSON.parse(localStorage.getItem("users")) || [];
+// Default foods with images
+const defaultFoods = [
+  {food:"Pizza", price:250, cat:"Fast Food", img:"https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=500&q=80"},
+  {food:"Burger", price:180, cat:"Fast Food", img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80"},
+  {food:"Biryani", price:320, cat:"Main Course", img:"https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=500&q=80"},
+  {food:"Tacos", price:200, cat:"Fast Food", img:"https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=500&q=80"},
+  {food:"Pasta", price:220, cat:"Main Course", img:"https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=500&q=80"},
+  {food:"Ice Cream", price:120, cat:"Dessert", img:"https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=500&q=80"}
+];
+let foods = JSON.parse(localStorage.getItem("foods")) || defaultFoods;
+// Ensure existing foods have img (migration)
+foods = foods.map(f => ({...f, img: f.img || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80"}));
+
+let cart = [];
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
+let currentUser = localStorage.getItem("currentUser");
+
+// DOM Elements
+const pages = document.querySelectorAll(".screen");
+
+function hideAll(){
+  pages.forEach(p => p.classList.remove("active"));
+  window.scrollTo(0, 0);
+}
+function showLogin(){ hideAll(); document.getElementById("loginPage").classList.add("active"); }
+function showSignup(){ hideAll(); document.getElementById("signupPage").classList.add("active"); }
+function showAdminLogin(){ hideAll(); document.getElementById("adminLoginPage").classList.add("active"); }
+
+function showHome(){ 
+  if(!currentUser) return showLogin();
+  hideAll(); 
+  document.getElementById("homePage").classList.add("active");
+  
+  let u = users.find(x => x.email == currentUser);
+  document.getElementById("userNameDisplay").innerText = u ? u.name.split(" ")[0] : 'User';
+  
+  loadFoods();
+  updateHomeTotal();
+}
+
+function viewCart() {
+  hideAll();
+  document.getElementById("cartPage").classList.add("active");
+  updateCart();
+}
+
+function showOrders() {
+  hideAll();
+  document.getElementById("ordersPage").classList.add("active");
+  loadOrders();
+}
+
+function signup(){
+  let name = document.getElementById("signupName").value;
+  let email = document.getElementById("signupEmail").value;
+  let pass = document.getElementById("signupPassword").value;
+  if(!name || !email || !pass) return alert("Please fill all details");
+  
+  users.push({name, email, pass});
+  localStorage.setItem("users", JSON.stringify(users));
+  alert("Account Created Successfully! Please Login.");
+  showLogin();
+}
+
+function login(){
+  let email = document.getElementById("loginEmail").value;
+  let pass = document.getElementById("loginPassword").value;
+  let u = users.find(x => x.email == email && x.pass == pass);
+  if(u){
+    currentUser = u.email;
+    localStorage.setItem("currentUser", currentUser);
+    showHome();
+  } else alert("Invalid Credentials");
+}
+
+function logout(){
+  localStorage.removeItem("currentUser");
+  cart = [];
+  showLogin();
+}
+
+function loadFoods(){
+  let list = document.getElementById("foodList");
+  list.innerHTML = "";
+  let s = document.getElementById("search").value.toLowerCase();
+  
+  let filtered = foods.filter(f => f.food.toLowerCase().includes(s));
+  
+  filtered.forEach((f, i) => {
+    // Find index in main array to use in addToCart
+    let realIndex = foods.indexOf(f);
+    list.innerHTML += `
+      <div class="card food-card">
+        <img src="${f.img}" class="food-img">
+        <div class="food-info">
+          <div class="food-details">
+            <h4>${f.food}</h4>
+            <span>${f.cat}</span>
+          </div>
+          <p style="font-weight:700; color:var(--primary); margin:0;">₹${f.price}</p>
+        </div>
+        <button class="add-btn mt-4 w-full" onclick="addToCart(${realIndex})">Add to Cart</button>
+      </div>`;
+  });
+}
+
+function addToCart(i){
+  let item = cart.find(c => c.food == foods[i].food);
+  if(item) {
+    item.qty++;
+  } else {
+    cart.push({...foods[i], qty: 1});
+  }
+  
+  // Visual feedback
+  const btn = event.target;
+  const originalText = btn.innerText;
+  btn.innerText = "Added! ✓";
+  btn.style.background = "#4CAF50";
+  setTimeout(() => {
+    btn.innerText = originalText;
+    btn.style.background = "var(--primary)";
+  }, 1000);
+  
+  updateHomeTotal();
+}
+
+function updateHomeTotal() {
+  let t = cart.reduce((acc, c) => acc + (c.price * c.qty), 0);
+  document.getElementById("homeTotal").innerText = "₹" + t;
+}
+
+function updateCart(){
+  let cartDiv = document.getElementById("cartList");
+  let emptyMsg = document.getElementById("emptyCartMsg");
+  let cartActions = document.getElementById("cartActions");
+  
+  cartDiv.innerHTML = "";
+  
+  if(cart.length === 0) {
+    emptyMsg.style.display = "block";
+    cartActions.style.display = "none";
+    return;
+  }
+  
+  emptyMsg.style.display = "none";
+  cartActions.style.display = "block";
+
+  let t = 0;
+  cart.forEach((c, i) => {
+    cartDiv.innerHTML += `
+      <div class="cart-item">
+        <div>
+          <b>${c.food}</b><br>
+          <span style="font-size:0.85rem; color:#666;">₹${c.price} x ${c.qty}</span>
+        </div>
+        <div class="cart-controls">
+          <button class="cart-btn secondary-btn" onclick="changeQty(${i}, -1)">-</button>
+          <span>${c.qty}</span>
+          <button class="cart-btn secondary-btn" onclick="changeQty(${i}, 1)">+</button>
+          <button class="cart-btn" style="background:#fee2e2; color:red; margin-left:8px;" onclick="removeItem(${i})"><i class="ri-delete-bin-line"></i></button>
+        </div>
+      </div>`;
+    t += c.price * c.qty;
+  });
+  
+  document.getElementById("cartTotal").innerText = t;
+  // Also update total in home
+   document.getElementById("homeTotal").innerText = "₹" + t;
+}
+
+function changeQty(i, v){
+  cart[i].qty += v;
+  if(cart[i].qty <= 0) cart.splice(i, 1);
+  updateCart();
+}
+
+function removeItem(i){
+  cart.splice(i, 1);
+  updateCart();
+}
+
+function applyCoupon(){
+  let couponInput = document.getElementById("coupon");
+  let totalEl = document.getElementById("cartTotal");
+  let currentVal = parseFloat(totalEl.innerText);
+  
+  if(couponInput.value == "FOOD50"){
+    totalEl.innerText = currentVal / 2;
+    couponInput.disabled = true;
+    alert("50% Discount Applied! 🎉");
+  } else {
+    alert("Invalid Coupon ❌");
+  }
+}
+
+function placeOrder(){
+  if(cart.length == 0) return alert("Cart Empty");
+  hideAll();
+  document.getElementById("paymentPage").classList.add("active");
+  document.getElementById("finalAmount").innerText = document.getElementById("cartTotal").innerText;
+}
+
+function selectPayment(el) {
+  // Simple visual selection
+  document.querySelectorAll("#paymentPage .card").forEach(c => {
+     c.style.border = "1px solid #F3F4F6";
+     c.style.background = "white";
+  });
+  el.style.border = "2px solid var(--primary)";
+  el.style.background = "#fff3e0";
+}
+
+function confirmPayment(){
+  orders.push({
+    user: currentUser,
+    items: JSON.parse(JSON.stringify(cart)), // deep copy
+    amount: document.getElementById("finalAmount").innerText,
+    date: new Date().toLocaleString()
+  });
+  localStorage.setItem("orders", JSON.stringify(orders));
+  cart = [];
+  alert("Order Placed Successfully! 🛵");
+  showHome();
+}
+
+function loadOrders(){
+  let ordersDiv = document.getElementById("ordersList");
+  ordersDiv.innerHTML = "";
+  let myOrders = orders.filter(o => o.user == currentUser);
+  
+  if(myOrders.length === 0) {
+    ordersDiv.innerHTML = "<p class='text-center mt-4'>No orders yet.</p>";
+    return;
+  }
+  
+  myOrders.reverse().forEach(o => {
+    let itemsStr = o.items.map(i => `${i.food} (${i.qty})`).join(", ");
+    ordersDiv.innerHTML += `
+      <div class="card" style="display:block;">
+        <div class="flex-between mb-2">
+           <b>Order #${Math.floor(Math.random()*10000)}</b>
+           <span class="text-primary" style="font-weight:700;">₹${o.amount}</span>
+        </div>
+        <p style="font-size:0.85rem; margin-bottom:4px;">${o.date}</p>
+        <p style="font-size:0.9rem; color:#333;">${itemsStr}</p>
+        <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #eee;">
+           <span style="font-size:0.8rem; background:#DEF7EC; color:#03543F; padding:2px 8px; rounded-radius:4px;">Delivered</span>
+        </div>
+      </div>`;
+  });
+}
+
+function openProfile(){
+  hideAll();
+  document.getElementById("profilePage").classList.add("active");
+  let u = users.find(x => x.email == currentUser);
+  let my = orders.filter(o => o.user == currentUser);
+  
+  document.getElementById("pName").innerText = u.name;
+  document.getElementById("pEmail").innerText = u.email;
+  document.getElementById("pOrders").innerText = my.length;
+  document.getElementById("pSpent").innerText = my.reduce((a, b) => a + Number(b.amount), 0);
+}
+
+function adminLogin(){
+  if(document.getElementById("adminEmail").value == "admin@foodie.com" && document.getElementById("adminPassword").value == "admin123"){
+    hideAll();
+    document.getElementById("adminPage").classList.add("active");
+    loadAdminFoods();
+  } else alert("Invalid Admin Credentials");
+}
+
+function addFood(){
+  let name = document.getElementById("adminFood").value;
+  let price = document.getElementById("adminPrice").value;
+  let cat = document.getElementById("adminCategory").value;
+  let img = document.getElementById("adminImage").value || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80"; // Default placeholder
+  
+  if(!name || !price) return alert("Enter details");
+
+  foods.push({food: name, price: price, cat: cat, img: img});
+  localStorage.setItem("foods", JSON.stringify(foods));
+  loadAdminFoods();
+  alert("Item Added");
+}
+
+function loadAdminFoods(){
+  let adminFoods = document.getElementById("adminFoods");
+  adminFoods.innerHTML = "";
+  foods.forEach((f, i) => {
+    adminFoods.innerHTML += `
+      <div class="card flex-between">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img src="${f.img}" style="width:40px; height:40px; border-radius:6px; object-fit:cover;">
+          <div>
+            <b>${f.food}</b><br>
+            <span style="font-size:0.8rem;">₹${f.price}</span>
+          </div>
+        </div>
+        <button class="secondary-btn" style="width:auto; color:red; border:1px solid #fee2e2;" onclick="foods.splice(${i}, 1); localStorage.setItem('foods', JSON.stringify(foods)); loadAdminFoods()">Delete</button>
+      </div>`;
+  });
+}
+
+// Check local storage on load
+if(currentUser) {
+  // Validate if user still exists (in case cleared)
+  if(users.find(u => u.email == currentUser)) {
+     showHome();
+  } else {
+     logout();
+  }
+} else {
+  showLogin();
+}
+
+</script>
+</body>
+</html>
